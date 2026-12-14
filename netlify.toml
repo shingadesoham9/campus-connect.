@@ -1,0 +1,6 @@
+# This repository is a static site (no build step required).
+# These settings override the Netlify UI build configuration, which
+# pointed at a Jekyll build command that does not apply to this repo.
+[build]
+  command = "true"
+  publish = "."
