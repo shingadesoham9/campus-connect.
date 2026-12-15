@@ -102,15 +102,13 @@ body.dark-mode input, body.dark-mode select, body.dark-mode textarea { backgroun
         </form>
 
         <form id="form-admin-signup" onsubmit="handleAdminSignup(event)" class="hidden space-y-3.5">
-          <div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs p-3 rounded-xl"><strong>Admin / Faculty Registration:</strong> Requires an official college email containing <code class="bg-amber-100 px-1 rounded font-bold">admin</code> or <code class="bg-amber-100 px-1 rounded font-bold">faculty</code> and the staff invite code.</div>
+          <div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs p-3 rounded-xl"><strong>Admin / Faculty Registration:</strong> Requires an official college email containing <code class="bg-amber-100 px-1 rounded font-bold">admin</code> or <code class="bg-amber-100 px-1 rounded font-bold">faculty</code>.</div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Full Name & Designation *</label>
             <input type="text" id="admin-reg-name" required placeholder="e.g., Prof. Rajesh Patil" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none" /></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Faculty / Admin Employee ID *</label>
             <input type="text" id="admin-reg-id" required placeholder="e.g., FAC-205 or ADM-04" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none" /></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Official Admin / Faculty Email *</label>
             <input type="email" id="admin-reg-email" required placeholder="faculty.name@college.edu" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none" /></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Staff Invite Code *</label>
-            <input type="password" id="admin-reg-invite" required placeholder="Provided by the college office" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none" /></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Create Password *</label>
             <input type="password" id="admin-reg-pass" required minlength="6" placeholder="Min 6 characters" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none" /></div>
           <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl shadow transition text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-user-plus"></i> Register Admin / Faculty Account</button>
@@ -352,9 +350,6 @@ body.dark-mode input, body.dark-mode select, body.dark-mode textarea { backgroun
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const safeImg = u => /^(data:image\/|https:\/\/)/.test(u || "") ? esc(u) : "";
 
-// Stopgap only: client-side code is visible to anyone, so move this check to a server for real security.
-const ADMIN_INVITE_CODE = "CAMPUS-STAFF-2026";
-
 const QR_LOCATIONS = [
   { id: "CMP-MAIN-01", building: "Main Building", room: "Ground Floor Reception", code: "MB-G01" },
   { id: "CMP-CSIT-02", building: "CS/IT Block", room: "Lab 304 (Computer Lab)", code: "CS-304" },
@@ -501,10 +496,8 @@ function handleAdminSignup(e) {
   e.preventDefault(); clearAuthError();
   const name = document.getElementById("admin-reg-name").value.trim(), prn = document.getElementById("admin-reg-id").value.trim();
   const email = document.getElementById("admin-reg-email").value.trim().toLowerCase(), pass = document.getElementById("admin-reg-pass").value;
-  const invite = document.getElementById("admin-reg-invite").value;
   if (!isValidCollegeEmail(email)) return showAuthError("Registration rejected: Official college email (.edu, .ac.in, .edu.in) is mandatory.");
   if (!isAdminOrFacultyEmail(email)) return showAuthError("Access Denied: Only college emails containing 'admin' or 'faculty' can register as Admin.");
-  if (invite !== ADMIN_INVITE_CODE) return showAuthError("Invalid staff invite code.");
   if (users.some(u => u.email === email)) return showAuthError("This admin/faculty email is already registered. Please use Admin Sign In.");
   const newAdmin = { name, prn, email, pass, role: "admin" };
   users.push(newAdmin); currentUser = newAdmin; saveAllStorage(); e.target.reset();
